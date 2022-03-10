@@ -87,21 +87,25 @@ with hosted_collectives as (
 ),
 total_donations as (
 	SELECT to_char(date_trunc('week', o."createdAt"), 'YYYY') as "year",
-	count(id) as "number of donations", count(DISTINCT "FromCollectiveId") as "number of donors", count(DISTINCT "CollectiveId") as "number of collectives", SUM("totalAmount") / 100 as "total received in EUR"
+	count(o.id) as "number of donations", count(DISTINCT "FromCollectiveId") as "number of donors", count(DISTINCT "CollectiveId") as "number of collectives", SUM("totalAmount") / 100 as "total received in EUR"
 	FROM "Orders" o 
+	LEFT JOIN hosted_collectives hc ON hc.id = o."CollectiveId"
 	WHERE "CollectiveId" IN (SELECT id FROM hosted_collectives)
-	  AND status = 'PAID'
-	  AND "deletedAt" IS NULL
+	  AND o.status = 'PAID'
+	  AND o."deletedAt" IS NULL
+	  AND o."createdAt" > hc."hostedSince"
 	GROUP BY year
 	ORDER BY year DESC
 ),
 total_expenses as (
 	SELECT to_char(date_trunc('week', e."createdAt"), 'YYYY') as "year",
-	count(id) as "number of expenses", count(DISTINCT "CollectiveId") as "active collectives", count(DISTINCT "UserId") as "number of activists", SUM(amount) / 100 as "total paid out in EUR"
+	count(e.id) as "number of expenses", count(DISTINCT "CollectiveId") as "active collectives", count(DISTINCT "UserId") as "number of activists", SUM(amount) / 100 as "total paid out in EUR"
 	FROM "Expenses" e 
+	LEFT JOIN hosted_collectives hc ON hc.id = e."CollectiveId"
 	WHERE "CollectiveId" IN (SELECT id FROM hosted_collectives)
-	  AND status = 'PAID'
-	  AND "deletedAt" IS NULL
+	  AND e.status = 'PAID'
+	  AND e."deletedAt" IS NULL
+	  AND e."createdAt" > hc."hostedSince"
 	GROUP BY year
 	ORDER BY year DESC
 ),
@@ -111,14 +115,12 @@ onboarded_collectives as (
 	FROM "Members" m
 	WHERE "MemberCollectiveId" = 73495
 	  AND role = 'HOST'
-	  AND "deletedAt" IS NULL
 	GROUP BY year
 	ORDER BY year DESC
 )
 
 SELECT * FROM total_donations td LEFT JOIN total_expenses te
 ON td.year = te.year
-
 ```
 
 ## Monthly stats
