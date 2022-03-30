@@ -209,7 +209,7 @@ aggregated_users_stats as (
 )
 
 SELECT 
-  CASE WHEN s."UserId" IS NOT NULL THEN s."UserId" ELSE ds."UserId" END as "UserId",
+--  CASE WHEN s."UserId" IS NOT NULL THEN s."UserId" ELSE ds."UserId" END as "UserId",
   CASE WHEN ds."backerType" IS NOT NULL THEN ds."backerType" ELSE 'USER' END as "type", 
   CASE WHEN ds."backerSlug" IS NOT NULL THEN ds."backerSlug" ELSE s."userSlug" END as "slug",
   s.collectives_created as "collectives created", s.orders_created as "orders created", s.expenses_submitted as "expenses submitted", s.expenses_approved as "expenses approved", s.expenses_paid as "expenses paid", s.comments as "comments", s.updates as "updates",
