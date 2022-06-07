@@ -92,7 +92,7 @@ total_expenses as (
 ),
 onboarded_collectives as (
 	SELECT to_char(date_trunc('week', m."createdAt"), 'YYYY') as "year",
-	count(id)
+	count(id) as "new collectives"
 	FROM "Members" m
 	WHERE "MemberCollectiveId" = 73495
 	  AND role = 'HOST'
@@ -100,8 +100,9 @@ onboarded_collectives as (
 	ORDER BY year DESC
 )
 
-SELECT * FROM total_donations td LEFT JOIN total_expenses te
-ON td.year = te.year
+SELECT * FROM onboarded_collectives oc 
+  LEFT JOIN total_donations td ON td.year = oc.year
+  LEFT JOIN total_expenses te ON td.year = te.year
 ```
 
 ## Monthly stats
