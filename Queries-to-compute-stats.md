@@ -150,8 +150,8 @@ onboarded_collectives as (
 	ORDER BY month DESC
 )
 
-SELECT * FROM total_donations td 
-LEFT JOIN onboarded_collectives oc ON td.month = oc.month
+SELECT * FROM onboarded_collectives oc
+LEFT JOIN total_donations td ON td.month = oc.month
 LEFT JOIN total_expenses te ON td.month = te.month
 ORDER BY td.month DESC
 ```
