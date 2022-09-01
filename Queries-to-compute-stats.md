@@ -142,15 +142,16 @@ total_expenses as (
 	ORDER BY month DESC
 ),
 onboarded_collectives as (
-	SELECT to_char(date_trunc('week', m."createdAt"), 'YYYY-mm') as "month", count(id)
+	SELECT to_char(date_trunc('week', m."createdAt"), 'YYYY-mm') as "month", count(id) as "new collectives"
 	FROM "Members" m
 	WHERE "MemberCollectiveId" = 73495
 	  AND role = 'HOST'
-	  AND "deletedAt" IS NULL
 	GROUP BY month
 	ORDER BY month DESC
 )
 
-SELECT * FROM total_donations td LEFT JOIN total_expenses te
-ON td.month = te.month
+SELECT * FROM total_donations td 
+LEFT JOIN onboarded_collectives oc ON td.month = oc.month
+LEFT JOIN total_expenses te ON td.month = te.month
+ORDER BY td.month DESC
 ```
