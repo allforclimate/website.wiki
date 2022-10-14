@@ -16,38 +16,29 @@ with hosted_collectives as (
     GROUP BY m."CollectiveId"
 ),
 total_donations as (
-	SELECT to_char(date_trunc('week', o."createdAt"), 'YYYY-mm') as "month"
-	, count(id) as "number of donations", count(DISTINCT "FromCollectiveId") as "number of donors", count(DISTINCT "CollectiveId") as "number of collectives", SUM("totalAmount") / 100 as "total received in EUR"
+	SELECT '1' as row, count(id) as "number of donations", count(DISTINCT "FromCollectiveId") as "number of donors", count(DISTINCT "CollectiveId") as "number of collectives", SUM("totalAmount") / 100 as "total received in EUR"
 	FROM "Orders" o 
 	WHERE "CollectiveId" IN (SELECT id FROM hosted_collectives)
 	  AND status = 'PAID'
 	  AND "deletedAt" IS NULL
-	GROUP BY month
-	ORDER BY month DESC
 ),
 total_expenses as (
-	SELECT to_char(date_trunc('week', e."createdAt"), 'YYYY-mm') as "month"
-	, count(id) as "number of expenses", count(DISTINCT "CollectiveId") as "active collectives", count(DISTINCT "UserId") as "number of activists", SUM(amount) / 100 as "total paid out in EUR"
+	SELECT '1' as row, count(id) as "number of expenses", count(DISTINCT "CollectiveId") as "active collectives", count(DISTINCT "UserId") as "number of activists", SUM(amount) / 100 as "total paid out in EUR"
 	FROM "Expenses" e 
 	WHERE "CollectiveId" IN (SELECT id FROM hosted_collectives)
 	  AND status = 'PAID'
 	  AND "deletedAt" IS NULL
-	GROUP BY month
-	ORDER BY month DESC
 ),
 onboarded_collectives as (
-	SELECT to_char(date_trunc('week', m."createdAt"), 'YYYY-mm') as "month", count(id) as "new collectives"
+	SELECT '1' as row, count(id) as "new collectives"
 	FROM "Members" m
 	WHERE "MemberCollectiveId" = 73495
 	  AND role = 'HOST'
-	GROUP BY month
-	ORDER BY month DESC
 )
 
-SELECT * FROM total_donations td 
-  LEFT JOIN onboarded_collectives oc ON oc.month = td.month
-  LEFT JOIN total_expenses te ON td.month = te.month
-ORDER BY td.month DESC
+SELECT * FROM total_donations td
+LEFT JOIN onboarded_collectives oc ON oc.row = td.row
+LEFT JOIN total_expenses te ON te.row = td.row
 ```
 
 ## Yearly stats
