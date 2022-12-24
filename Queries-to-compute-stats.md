@@ -16,28 +16,28 @@ with hosted_collectives as (
     GROUP BY m."CollectiveId"
 ),
 total_donations as (
-	SELECT '1' as row, count(id) as "number of donations", count(DISTINCT "FromCollectiveId") as "number of donors", count(DISTINCT "CollectiveId") as "number of collectives", SUM("totalAmount") / 100 as "total received in EUR"
+	SELECT '1' as row, count(DISTINCT "CollectiveId") as "number of collectives that received money", count(DISTINCT "FromCollectiveId") as "number of donors", count(id) as "number of donations", SUM("totalAmount") / 100 as "total received in EUR"
 	FROM "Orders" o 
 	WHERE "CollectiveId" IN (SELECT id FROM hosted_collectives)
 	  AND status = 'PAID'
 	  AND "deletedAt" IS NULL
 ),
 total_expenses as (
-	SELECT '1' as row, count(id) as "number of expenses", count(DISTINCT "CollectiveId") as "active collectives", count(DISTINCT "UserId") as "number of activists", SUM(amount) / 100 as "total paid out in EUR"
+	SELECT '1' as row, count(id) as "number of expenses", count(DISTINCT "CollectiveId") as "collectives that spent money", count(DISTINCT "UserId") as "number of people reimbursed", SUM(amount) / 100 as "total paid out in EUR"
 	FROM "Expenses" e 
 	WHERE "CollectiveId" IN (SELECT id FROM hosted_collectives)
 	  AND status = 'PAID'
 	  AND "deletedAt" IS NULL
 ),
 onboarded_collectives as (
-	SELECT '1' as row, count(id) as "new collectives"
+	SELECT '1' as row, count(id) as "collectives onboarded"
 	FROM "Members" m
 	WHERE "MemberCollectiveId" = 73495
 	  AND role = 'HOST'
 )
 
-SELECT * FROM total_donations td
-LEFT JOIN onboarded_collectives oc ON oc.row = td.row
+SELECT * FROM onboarded_collectives oc
+LEFT JOIN total_donations td ON oc.row = td.row
 LEFT JOIN total_expenses te ON te.row = td.row
 ```
 
