@@ -37,8 +37,9 @@ GROUP BY c."twitterHandle"
 
 ```sql
 SELECT 
-  uc."twitterHandle", 
   MAX(uc.name) as name, 
+  CONCAT('https://opencollective.com/', max(uc."slug")) as "opencollective profile", 
+  CONCAT('https://twitter.com/', uc."twitterHandle") as "twitter url", 
   max(m.role) as role, 
   STRING_AGG(c.slug, ', ') as collectives
 FROM "Members" m
