@@ -30,10 +30,11 @@ total_expenses as (
 	  AND "deletedAt" IS NULL
 ),
 onboarded_collectives as (
-	SELECT '1' as row, count(id) as "collectives onboarded"
-	FROM "Members" m
-	WHERE "MemberCollectiveId" = 73495
-	  AND role = 'HOST'
+	SELECT '1' as row, count(c.id) as "collectives onboarded"
+	FROM "Members" m LEFT JOIN "Collectives" c ON c.id = m."CollectiveId"
+	WHERE m."MemberCollectiveId" = 73495
+	  AND m.role = 'HOST'
+	  AND c.type = 'COLLECTIVE'
 )
 
 SELECT * FROM onboarded_collectives oc
@@ -83,10 +84,11 @@ total_expenses as (
 ),
 onboarded_collectives as (
 	SELECT to_char(date_trunc('week', m."createdAt"), 'YYYY') as "year",
-	count(id) as "new collectives"
-	FROM "Members" m
-	WHERE "MemberCollectiveId" = 73495
-	  AND role = 'HOST'
+	count(c.id) as "new collectives"
+	FROM "Members" m LEFT JOIN "Collectives" c ON c.id = m."CollectiveId"
+	WHERE m."MemberCollectiveId" = 73495
+	  AND m.role = 'HOST'
+	  AND c.type = 'COLLECTIVE'
 	GROUP BY year
 	ORDER BY year DESC
 )
@@ -133,10 +135,11 @@ total_expenses as (
 	ORDER BY month DESC
 ),
 onboarded_collectives as (
-	SELECT to_char(date_trunc('week', m."createdAt"), 'YYYY-mm') as "month", count(id) as "new collectives"
-	FROM "Members" m
-	WHERE "MemberCollectiveId" = 73495
-	  AND role = 'HOST'
+	SELECT to_char(date_trunc('week', m."createdAt"), 'YYYY-mm') as "month", count(c.id) as "new collectives"
+	FROM "Members" m LEFT JOIN "Collectives" c ON c.id = m."CollectiveId"
+	WHERE m."MemberCollectiveId" = 73495
+	  AND m.role = 'HOST'
+	  AND c.type = 'COLLECTIVE'
 	GROUP BY month
 	ORDER BY month DESC
 )
